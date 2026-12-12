@@ -37,8 +37,11 @@ const listTasksByUser = expressAsyncHandler(async (req, res) => {
 
 
 const updateTaskStatus = expressAsyncHandler(async (req, res) => {
-  const { status } = req.body;
-  const allowed = Tasks.schema.path("status").enumValues;
+  let { status } = req.body;
+  const isAdmin = req.user.role === "admin";
+  const allowed = isAdmin
+    ? Tasks.schema.path("status").enumValues
+    : ["pending", "in-progress", "completed"];
 
   if (!allowed.includes(status)) {
     res.status(400);
@@ -51,9 +54,16 @@ const updateTaskStatus = expressAsyncHandler(async (req, res) => {
     throw new Error("Task not found");
   }
 
-  if (!task.assignedTo.equals(req.user._id) && req.user.role !== "admin") {
-    res.status(403);
-    throw new Error("Not your task");
+  if (!isAdmin) {
+    if (!task.assignedTo.equals(req.user._id)) {
+      res.status(403);
+      throw new Error("Not your task");
+    }
+    if (task.status === "completed") {
+      res.status(400);
+      throw new Error("Task already approved");
+    }
+    if (status === "completed") status = "awaiting-approval";
   }
 
   task.status = status;
@@ -61,7 +71,5 @@ const updateTaskStatus = expressAsyncHandler(async (req, res) => {
 
   res.status(200).json(task);
 });
-
-
 
 export { addTask, listTasks, listTasksByUser, updateTaskStatus };

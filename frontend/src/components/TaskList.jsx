@@ -1,13 +1,13 @@
 import { useUpdateTaskStatusMutation } from "../features/services/taskApiSlice";
 
-const STATUSES = ["pending", "in-progress", "completed"];
+const USER_STATUSES = ["pending", "in-progress", "completed"];
 
-function TaskList({ tasks, isLoading, error, showAssignee }) {
+function TaskList({ tasks, isLoading, error, isAdmin }) {
   const [updateTaskStatus] = useUpdateTaskStatusMutation();
 
   if (isLoading) return <p>Loading...</p>;
   if (error) return <p className="error">{error?.data?.message || "Failed to load tasks"}</p>;
-  if (!tasks?.length) return <p className="message">No tasks yet.</p>;
+  if (!tasks?.length) return <p>No tasks found.</p>;
 
   const changeStatus = async (id, status) => {
     try {
@@ -17,14 +17,44 @@ function TaskList({ tasks, isLoading, error, showAssignee }) {
     }
   };
 
+  const statusCell = (task) => {
+    const status = task.status ?? "pending";
+
+    if (isAdmin && status === "awaiting-approval") {
+      return (
+        <>
+          <span className="badge awaiting-approval">awaiting approval</span>{" "}
+          <button onClick={() => changeStatus(task._id, "completed")}>Approve</button>{" "}
+          <button className="secondary" onClick={() => changeStatus(task._id, "in-progress")}>Reject</button>
+        </>
+      );
+    }
+
+    if (isAdmin || status === "awaiting-approval" || status === "completed") {
+      return <span className={`badge ${status}`}>{status.replace("-", " ")}</span>;
+    }
+
+    return (
+      <select
+        className={status}
+        aria-label={`Status of ${task.title}`}
+        value={status}
+        onChange={(e) => changeStatus(task._id, e.target.value)}
+      >
+        {USER_STATUSES.map((s) => (
+          <option key={s} value={s}>{s}</option>
+        ))}
+      </select>
+    );
+  };
+
   return (
-    <div className="table-wrap">
     <table>
       <thead>
         <tr>
           <th>Title</th>
           <th>Description</th>
-          {showAssignee && <th>Assigned To</th>}
+          {isAdmin && <th>Assigned To</th>}
           <th>Assigned</th>
           <th>Deadline</th>
           <th>Status</th>
@@ -35,30 +65,14 @@ function TaskList({ tasks, isLoading, error, showAssignee }) {
           <tr key={task._id}>
             <td>{task.title}</td>
             <td>{task.description}</td>
-            {showAssignee && <td>{task.assignedTo?.name ?? "Deleted user"}</td>}
+            {isAdmin && <td>{task.assignedTo?.name ?? "Deleted user"}</td>}
             <td>{new Date(task.assigned).toLocaleDateString()}</td>
             <td>{task.deadline ? new Date(task.deadline).toLocaleDateString() : "-"}</td>
-            <td>
-              {task?.status !== "completed" ? (
-                <select
-                  className={task.status ?? "pending"}
-                  aria-label={`Status of ${task.title}`}
-                  value={task.status ?? "pending"}
-                  onChange={(e) => changeStatus(task._id, e.target.value)}
-                >
-                  {STATUSES.map((s) => (
-                    <option key={s} value={s}>{s}</option>
-                  ))}
-                </select>
-              ) : (
-                <span className={`badge ${task.status ?? "pending"}`}>{task.status ?? "pending"}</span>
-              )}
-            </td>
+            <td>{statusCell(task)}</td>
           </tr>
         ))}
       </tbody>
     </table>
-    </div>
   );
 }
 

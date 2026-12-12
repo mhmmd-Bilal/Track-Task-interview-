@@ -7,8 +7,8 @@ export default defineConfig({
   server : {
     proxy :{
       '/api' : {
-        target : "https://track-task-interview-backend.onrender.com",
-        changeOrigin : true
+        // dev uses the local backend; production goes through the vercel.json rewrite to Render
+        target : "http://localhost:4000"
       }
     }
   }
