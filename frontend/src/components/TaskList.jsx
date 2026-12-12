@@ -2,7 +2,7 @@ import { useUpdateTaskStatusMutation } from "../features/services/taskApiSlice";
 
 const STATUSES = ["pending", "in-progress", "completed"];
 
-function TaskList({ tasks, isLoading, error, showAssignee, canEditStatus }) {
+function TaskList({ tasks, isLoading, error, showAssignee }) {
   const [updateTaskStatus] = useUpdateTaskStatusMutation();
 
   if (isLoading) return <p>Loading...</p>;
@@ -39,7 +39,7 @@ function TaskList({ tasks, isLoading, error, showAssignee, canEditStatus }) {
             <td>{new Date(task.assigned).toLocaleDateString()}</td>
             <td>{task.deadline ? new Date(task.deadline).toLocaleDateString() : "-"}</td>
             <td>
-              {canEditStatus ? (
+              {task?.status !== "completed" ? (
                 <select
                   className={task.status ?? "pending"}
                   aria-label={`Status of ${task.title}`}

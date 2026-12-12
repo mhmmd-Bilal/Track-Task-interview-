@@ -7,7 +7,7 @@ function UserHome() {
   return (
     <>
       <h1>My Tasks</h1>
-      <TaskList tasks={data} isLoading={isLoading} error={error} canEditStatus />
+      <TaskList tasks={data} isLoading={isLoading} error={error} />
     </>
   );
 }
