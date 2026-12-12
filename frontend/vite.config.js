@@ -7,7 +7,8 @@ export default defineConfig({
   server : {
     proxy :{
       '/api' : {
-        target : "https://track-task-interview-backend.onrender.com"
+        target : "https://track-task-interview-backend.onrender.com",
+        changeOrigin : true
       }
     }
   }
