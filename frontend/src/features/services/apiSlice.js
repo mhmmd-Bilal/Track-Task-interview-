@@ -1,7 +1,7 @@
 import { fetchBaseQuery, createApi } from "@reduxjs/toolkit/query/react";
 import { logout } from "../auth/authSlice";
 
-const rawBaseQuery = fetchBaseQuery({ baseUrl: "" });
+const rawBaseQuery = fetchBaseQuery({ baseUrl: "https://track-task-interview-backend.onrender.com" });
 
 const baseQuery = async (args, api, extraOptions) => {
   const result = await rawBaseQuery(args, api, extraOptions);
