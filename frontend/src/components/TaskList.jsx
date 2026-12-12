@@ -1,3 +1,4 @@
+import { toast } from "react-toastify";
 import { useUpdateTaskStatusMutation } from "../features/services/taskApiSlice";
 
 const USER_STATUSES = ["pending", "in-progress", "completed"];
@@ -11,9 +12,13 @@ function TaskList({ tasks, isLoading, error, isAdmin }) {
 
   const changeStatus = async (id, status) => {
     try {
-      await updateTaskStatus({ id, status }).unwrap();
+      const task = await updateTaskStatus({ id, status }).unwrap();
+      if (task.status === "awaiting-approval") toast.info("Sent to admin for approval");
+      else if (isAdmin && status === "completed") toast.success("Task approved");
+      else if (isAdmin && status === "in-progress") toast.warn("Task rejected, sent back to the user");
+      else toast.success(`Status changed to ${task.status.replace("-", " ")}`);
     } catch (err) {
-      alert(err?.data?.message || "Failed to update status");
+      toast.error(err?.data?.message || "Could not update status");
     }
   };
 

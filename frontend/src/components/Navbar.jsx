@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom";
+import { toast } from "react-toastify";
 import { useDispatch, useSelector } from "react-redux";
 import { logout } from "../features/auth/authSlice";
 import { apiSlice } from "../features/services/apiSlice";
@@ -12,7 +13,8 @@ function Navbar() {
   const logoutHandler = async () => {
     await logoutUser().catch(() => {});
     dispatch(logout());
-    dispatch(apiSlice.util.resetApiState()); 
+    dispatch(apiSlice.util.resetApiState());
+    toast.success("Logged out");
   };
 
   return (

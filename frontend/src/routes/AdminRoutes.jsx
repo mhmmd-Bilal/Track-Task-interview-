@@ -7,6 +7,7 @@ import ChangePassword from '../screens/ChangePassword'
 import Navbar from '../components/Navbar'
 import ProtectedRoutes from '../components/ProtectedRoutes'
 
+
 function AdminRoutes() {
   return (
     <>
@@ -22,6 +23,7 @@ function AdminRoutes() {
         <Route path='*' element={<Navigate to='/' replace />} />
       </Routes>
       </main>
+      
     </>
   )
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from "react-toastify";
 import { useGetUsersQuery } from "../../features/services/userApiSlice";
 import { useAddTaskMutation } from "../../features/services/taskApiSlice";
 
@@ -7,7 +8,6 @@ function AssignTask() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [deadline, setDeadline] = useState("");
-  const [message, setMessage] = useState("");
 
   const { data: users, isLoading: usersLoading } = useGetUsersQuery();
   const [addTask, { isLoading }] = useAddTaskMutation();
@@ -16,12 +16,13 @@ function AssignTask() {
     e.preventDefault();
     try {
       await addTask({ assignedTo, title, description, deadline: deadline || undefined }).unwrap();
-      setMessage("Task assigned");
+      const user = users?.find((u) => u._id === assignedTo);
+      toast.success(`Task assigned to ${user?.name ?? "user"}`);
       setTitle("");
       setDescription("");
       setDeadline("");
     } catch (error) {
-      setMessage(error?.data?.message || "Failed to assign task");
+      toast.error(error?.data?.message || "Could not assign task");
     }
   };
 
@@ -43,7 +44,6 @@ function AssignTask() {
         <input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
       </label>
       <button type="submit" disabled={isLoading}>Assign</button>
-      {message && <p className="message">{message}</p>}
     </form>
   );
 }

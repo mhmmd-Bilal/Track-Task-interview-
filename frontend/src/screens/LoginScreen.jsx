@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from "react-toastify";
 import { useLoginUserMutation } from "../features/services/userApiSlice";
 import { useDispatch } from "react-redux";
 import { setCredentials } from "../features/auth/authSlice";
@@ -6,19 +7,18 @@ import { setCredentials } from "../features/auth/authSlice";
 function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
 
   const dispatch = useDispatch();
   const [loginUser, { isLoading }] = useLoginUserMutation();
 
   const submitHandler = async (e) => {
     e.preventDefault();
-    setMessage("");
     try {
       const res = await loginUser({ email, password }).unwrap();
       dispatch(setCredentials(res));
+      toast.success(`Welcome, ${res.name}`);
     } catch (error) {
-      setMessage(error?.data?.message || "Login failed, is the server running?");
+      toast.error(error?.data?.message || "Login failed. Is the server running?");
     }
   };
 
@@ -29,7 +29,6 @@ function LoginScreen() {
         <input type="email" placeholder="Email" aria-label="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         <input type="password" placeholder="Password" aria-label="Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         <button type="submit" disabled={isLoading}>{isLoading ? "Logging in..." : "Login"}</button>
-        {message && <p className="error">{message}</p>}
       </form>
     </div>
   );
